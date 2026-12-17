@@ -14,8 +14,12 @@ return {
         local buf = ev.buf
         local client = vim.lsp.get_client_by_id(ev.data.client_id)
 
-        vim.keymap.set("n", "<leader>l,", vim.diagnostic.goto_prev, { buffer = buf })
-        vim.keymap.set("n", "<leader>l;", vim.diagnostic.goto_next, { buffer = buf })
+        vim.keymap.set("n", "<leader>l,", function()
+          vim.diagnostic.jump({ count = -1, float = true })
+        end, { buffer = buf })
+        vim.keymap.set("n", "<leader>l;", function()
+          vim.diagnostic.jump({ count = 1, float = true })
+        end, { buffer = buf })
         vim.keymap.set("n", "<leader>la", vim.lsp.buf.code_action, { buffer = buf })
         vim.keymap.set("n", "<leader>lf", vim.lsp.buf.format, { buffer = buf })
         vim.keymap.set("n", "<leader>lh", vim.lsp.buf.hover, { buffer = buf })
@@ -31,8 +35,8 @@ return {
         vim.keymap.set("n", "ca", vim.lsp.buf.code_action, { buffer = buf })
         vim.keymap.set("n", "<space>gh", vim.lsp.buf.signature_help, { buffer = buf })
 
-        if client and client.supports_method("textDocument/inlayHint") then
-          vim.lsp.inlay_hints.enable(true, { bufnr = buf })
+        if client and client:supports_method("textDocument/inlayHint") then
+          vim.lsp.inlay_hint.enable(true, { bufnr = buf })
         end
       end,
     })

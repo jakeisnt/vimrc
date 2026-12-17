@@ -1,17 +1,18 @@
 -- Colors hex codes inline in files,
 -- e.g. #ababab or #ffffff or #000000 or Blue
+-- (maintained fork of norcalli/nvim-colorizer.lua, which uses removed nvim APIs)
 
 return {
-  "norcalli/nvim-colorizer.lua",
-  config = function()
-    vim.opt.termguicolors = true
-    require("colorizer").setup({
+  "catgoose/nvim-colorizer.lua",
+  event = "BufReadPre",
+  opts = {
+    filetypes = {
       "css",
       "javascript",
       "lua",
       html = { mode = "background" },
-    }, {
-
+    },
+    user_default_options = {
       RGB = true, -- #RGB hex codes
       RRGGBB = true, -- #RRGGBB hex codes
       names = true, -- "Name" codes like Blue
@@ -21,6 +22,6 @@ return {
       css = true, -- Enable all CSS features: rgb_fn, hsl_fn, names, RGB, RRGGBB
       css_fn = true, -- Enable all CSS *functions*: rgb_fn, hsl_fn
       mode = "background", -- Set the display mode. background / foreground
-    })
-  end,
+    },
+  },
 }
