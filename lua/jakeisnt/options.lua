@@ -88,11 +88,15 @@ italic_comments()
 vim.api.nvim_create_autocmd("ColorScheme", { callback = italic_comments })
 
 -- Format options
-o.formatoptions = o.formatoptions
-  + "j" -- Auto-remove comments when combining lines ( <C-J> )
-  + "n" -- Indent past the formatlistpat, not underneath it.
-  + "q" -- Allow formatting comments w/ gq
-  - "c" -- In general, I like it when comments respect textwidth
-  - "r" -- But do continue when pressing enter.
-  - "o" -- O and o, don't continue comments
-  - "t" -- Don't auto format my code. I have linters for that.
+-- Neovim 0.13 rejects chained `+`/`-` on vim.opt, so use append/remove.
+o.formatoptions:append({
+  "j", -- Auto-remove comments when combining lines ( <C-J> )
+  "n", -- Indent past the formatlistpat, not underneath it.
+  "q", -- Allow formatting comments w/ gq
+})
+o.formatoptions:remove({
+  "c", -- In general, I like it when comments respect textwidth
+  "r", -- But do continue when pressing enter.
+  "o", -- O and o, don't continue comments
+  "t", -- Don't auto format my code. I have linters for that.
+})
