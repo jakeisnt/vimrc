@@ -51,7 +51,7 @@ check_internet_connection(function(has_internet)
       -- print("Commit messages: " .. vim.inspect(commit_messages))
       if commit_messages then
         vim.schedule(function()
-          vim.ui.select({"Yes", "No"}, {
+          vim.ui.select({ "Yes", "No" }, {
             prompt = "Neovim config update available. Reload config to apply?",
           }, function(choice)
             if choice == "Yes" then
