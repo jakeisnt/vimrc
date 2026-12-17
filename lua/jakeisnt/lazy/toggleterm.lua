@@ -4,13 +4,13 @@ return {
   config = function()
     require("toggleterm").setup({})
 
-    -- escape from toggleterm
-    function _G.set_terminal_keymaps()
-      local opts = { noremap = true }
-      vim.api.nvim_buf_set_keymap(0, "t", "<esc>", [[<C-\><C-n>]], opts)
-
-      -- if you only want these mappings for toggle term use term://*toggleterm#* instead
-      vim.cmd("autocmd! TermOpen term://* lua set_terminal_keymaps()")
-    end
+    -- escape from terminal mode with <esc>
+    vim.api.nvim_create_autocmd("TermOpen", {
+      group = vim.api.nvim_create_augroup("ToggletermKeymaps", { clear = true }),
+      pattern = "term://*",
+      callback = function(ev)
+        vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], { buffer = ev.buf })
+      end,
+    })
   end,
 }

@@ -78,7 +78,14 @@ o.shiftwidth = 4
 o.shortmess:append({ A = true, c = true, I = true, W = true })
 
 -- Highlighting
-vim.cmd("highlight Comment gui=italic")
+-- Italic comments, reapplied whenever a colorscheme resets highlights
+local function italic_comments()
+  local hl = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
+  hl.italic = true
+  vim.api.nvim_set_hl(0, "Comment", hl)
+end
+italic_comments()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = italic_comments })
 
 -- Format options
 o.formatoptions = o.formatoptions

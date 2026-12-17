@@ -13,11 +13,27 @@ vim.api.nvim_create_autocmd("FileType", {
   command = "setlocal signcolumn=no",
 })
 
--- Add more file types in a single command by separating them with commas
 vim.api.nvim_create_autocmd("FileType", {
   group = authgroup,
-  pattern = "vim,lua,css,javascript",
+  pattern = "vim",
   command = "setlocal shiftwidth=2",
+})
+
+-- 2-space indentation for web, config and lua files
+vim.api.nvim_create_autocmd("FileType", {
+  group = authgroup,
+  pattern = { "css", "html", "javascript", "javascriptreact", "typescriptreact", "json", "lua", "nix" },
+  callback = function()
+    local o = vim.opt_local
+    o.autoindent = true
+    o.conceallevel = 0
+    o.expandtab = true
+    o.foldmethod = "indent"
+    o.formatoptions = "tcq2l"
+    o.shiftwidth = 2
+    o.softtabstop = 2
+    o.tabstop = 4
+  end,
 })
 
 vim.api.nvim_create_autocmd("TermOpen", {
@@ -38,7 +54,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   group = authgroup,
   pattern = "*",
   callback = function()
-    vim.highlight.on_yank({ timeout = 150 })
+    vim.hl.on_yank({ timeout = 150 })
   end,
 })
 
