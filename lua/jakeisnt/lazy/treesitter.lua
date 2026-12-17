@@ -63,13 +63,22 @@ return vim.tbl_extend("force", spec, {
   dependencies = { "windwp/nvim-ts-autotag" },
   config = function()
     local ts = require("nvim-treesitter")
+    -- main compiles parsers with the tree-sitter CLI
+    local has_cli = vim.fn.executable("tree-sitter") == 1
     if not from_nix then
-      ts.install(ensure_installed)
+      if has_cli then
+        ts.install(ensure_installed)
+      else
+        vim.notify(
+          "nvim-treesitter: install tree-sitter-cli to compile parsers",
+          vim.log.levels.WARN
+        )
+      end
     end
 
     local available -- computed on first miss; get_available() is not free
     local function can_install(lang)
-      if vim.fn.executable("tree-sitter") == 0 then
+      if not has_cli then
         return false
       end
       if not available then
