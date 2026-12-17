@@ -22,7 +22,16 @@ vim.api.nvim_create_autocmd("FileType", {
 -- 2-space indentation for web, config and lua files
 vim.api.nvim_create_autocmd("FileType", {
   group = authgroup,
-  pattern = { "css", "html", "javascript", "javascriptreact", "typescriptreact", "json", "lua", "nix" },
+  pattern = {
+    "css",
+    "html",
+    "javascript",
+    "javascriptreact",
+    "typescriptreact",
+    "json",
+    "lua",
+    "nix",
+  },
   callback = function()
     local o = vim.opt_local
     o.autoindent = true
@@ -95,6 +104,21 @@ vim.api.nvim_create_autocmd({ "BufEnter" }, {
       end
 
       vim.fn.system(command)
+    end
+  end,
+})
+
+-- cd to the project root of the current file (replaces project.nvim)
+local root_markers = { ".git", "_darcs", ".hg", ".bzr", ".svn", "Makefile", "package.json" }
+vim.api.nvim_create_autocmd("BufEnter", {
+  group = authgroup,
+  callback = function(ev)
+    if vim.bo[ev.buf].buftype ~= "" then
+      return
+    end
+    local root = vim.fs.root(ev.buf, root_markers)
+    if root and root ~= vim.fn.getcwd(-1, -1) then
+      vim.fn.chdir(root)
     end
   end,
 })
