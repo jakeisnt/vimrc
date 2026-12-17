@@ -30,7 +30,7 @@ All plugins live in `lua/jakeisnt/lazy/` — one file per plugin or related grou
 
 Key plugin files:
 - `lsp.lua` — LSP setup (9 servers), nvim-cmp completion, LuaSnip snippets
-- `treesitter.lua` — syntax, indentation, autopairs, rainbow brackets
+- `treesitter.lua` — nvim-treesitter `main`: parser installs (core list + on demand), highlighting, indentation, tag autoclose
 - `conform.lua` — formatters (stylua, black, rustfmt, prettier)
 - `telescope.lua` — fuzzy finder; `<leader>ff` files, `<leader>fg` grep
 - `trouble.lua` — diagnostic UI; `<leader>xx` toggles
