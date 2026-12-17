@@ -1,10 +1,17 @@
 -- Tree-sitter parsers and queries (nvim-treesitter `main` branch).
--- Highlighting and folding are built into Neovim; this plugin installs
--- parsers and provides queries and (experimental) indentation.
--- Parsers build with the tree-sitter CLI from modules.editors.tree-sitter.
+-- Highlighting and folding are built into Neovim; this plugin provides
+-- parsers, queries and (experimental) indentation.
+--
+-- On NixOS, modules/editors/vim.nix links nvim-treesitter with every
+-- grammar prebuilt (from nixpkgs-unstable, so queries and parsers match)
+-- to stdpath("data")/nix/nvim-treesitter, and nothing is compiled here.
+-- Elsewhere this falls back to the git checkout, which compiles a core
+-- set of parsers up front and the rest the first time they are needed.
 
--- Installed up front; anything else is installed the first time a
--- filetype that needs it is opened.
+local nix_dir = vim.fn.stdpath("data") .. "/nix/nvim-treesitter"
+local from_nix = vim.uv.fs_stat(nix_dir) ~= nil
+
+-- Compiled up front when not using the Nix build.
 local ensure_installed = {
   "bash",
   "c",
@@ -48,18 +55,23 @@ local function attach(buf, lang)
   end
 end
 
-return {
-  "nvim-treesitter/nvim-treesitter",
-  branch = "main",
+local spec = from_nix and { dir = nix_dir, name = "nvim-treesitter" }
+  or { "nvim-treesitter/nvim-treesitter", branch = "main", build = ":TSUpdate" }
+
+return vim.tbl_extend("force", spec, {
   lazy = false, -- does not support lazy-loading
-  build = ":TSUpdate",
   dependencies = { "windwp/nvim-ts-autotag" },
   config = function()
     local ts = require("nvim-treesitter")
-    ts.install(ensure_installed)
+    if not from_nix then
+      ts.install(ensure_installed)
+    end
 
     local available -- computed on first miss; get_available() is not free
-    local function is_available(lang)
+    local function can_install(lang)
+      if vim.fn.executable("tree-sitter") == 0 then
+        return false
+      end
       if not available then
         available = {}
         for _, l in ipairs(ts.get_available()) do
@@ -76,14 +88,17 @@ return {
         if not lang then
           return
         end
-        if vim.list_contains(ts.get_installed("parsers"), lang) or not is_available(lang) then
-          -- installed, or a parser bundled with Neovim (if any)
+        -- finds parsers anywhere on runtimepath: Nix, compiled, or bundled
+        local ok, found = pcall(vim.treesitter.language.add, lang)
+        if ok and found then
           attach(ev.buf, lang)
-        else
+        elseif can_install(lang) then
           ts.install(lang):await(function()
-            if vim.api.nvim_buf_is_valid(ev.buf) then
-              attach(ev.buf, lang)
-            end
+            vim.schedule(function()
+              if vim.api.nvim_buf_is_valid(ev.buf) then
+                attach(ev.buf, lang)
+              end
+            end)
           end)
         end
       end,
@@ -103,4 +118,4 @@ return {
       },
     })
   end,
-}
+})
