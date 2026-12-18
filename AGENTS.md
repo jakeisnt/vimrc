@@ -4,13 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Development Environment
 
-This config uses a Nix flake for the development environment. Activate it with direnv (auto-applied via `.envrc`) or manually:
-
-```bash
-nix develop     # enter dev shell with stylua, luajit, lua-language-server
-```
-
-Format Lua files with:
+`stylua` and `lua-language-server` are expected on `PATH` (installed by the system config). Format Lua files with:
 ```bash
 stylua lua/     # respects stylua.toml (2-space indent, 120 col width)
 ```
